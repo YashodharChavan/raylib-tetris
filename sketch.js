@@ -280,6 +280,12 @@ function update(world) {
         config.isGameOver = true;
     }
 
+    if (r.IsKeyDown(r.KEY_DOWN)) {
+        config.speed = 20;
+    } else {
+        config.speed = 10;
+    }
+
     config.pieceIncrY += config.speed * r.GetFrameTime();
 
     updateGameBoard(gameBoard, config);
