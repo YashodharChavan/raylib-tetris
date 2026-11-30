@@ -5,9 +5,7 @@ const { selectTetrisPiece } = require("./pieces");
 
 function setup() {
     const world = {
-        screen: {
-            FPS: 60,
-        },
+        screen: {},
         grid: {
             rows: 30,
             cols: 10,
@@ -36,8 +34,7 @@ function setup() {
         },
     };
 
-    world.screen.width = u.getWindowWidth(world.config, world.grid);
-    world.screen.height = u.getWindowHeight(world.config, world.grid);
+    world.screen = u.initializeWindow(world.config, world.grid, 60);
 
     world.gameBoard = u.initializeGameBoard(world.grid);
     world.config.pieceCenter = u.initializePieceCenter(world.grid);
@@ -233,8 +230,19 @@ function handlePieceTranslation(gameBoard, config) {
 
     if (isOutOfLeftBounds || isOutOfRightBounds) return;
 
-    if (isLeftKeyDown) pieceCenter.x--;
-    if (isRightKeyDown) pieceCenter.x++;
+    const leftPieceCenter = { x: pieceCenter.x - 1, y: pieceCenter.y };
+    const rightPieceCenter = { x: pieceCenter.x + 1, y: pieceCenter.y };
+
+    if (
+        isLeftKeyDown &&
+        !u.checkPieceOverlap(gameBoard, leftPieceCenter, currPiece)
+    )
+        pieceCenter.x--;
+    if (
+        isRightKeyDown &&
+        !u.checkPieceOverlap(gameBoard, rightPieceCenter, currPiece)
+    )
+        pieceCenter.x++;
 }
 
 function handlePieceRotation(gameBoard, config) {

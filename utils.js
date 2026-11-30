@@ -16,6 +16,14 @@ function getWindowHeight(config, grid) {
     return 2 * padding + rows * (cellSize + gap);
 }
 
+function initializeWindow(config, grid, FPS) {
+    return {
+        width: getWindowWidth(config, grid),
+        height: getWindowHeight(config, grid),
+        FPS,
+    };
+}
+
 function initializeGameBoard(grid) {
     const gameBoard = [];
 
@@ -132,9 +140,24 @@ function checkGameOver(gameBoard) {
     return false;
 }
 
+function checkPieceOverlap(gameBoard, pieceCenter, currPiece) {
+    const startRow = pieceCenter.y - 1;
+    const startCol = pieceCenter.x - 1;
+
+    const pieceRows = currPiece.length;
+    const pieceCols = currPiece[0].length;
+
+    for (let y = 0; y < pieceRows; y++) {
+        for (let x = 0; x < pieceCols; x++) {
+            if (gameBoard[startRow + y][startCol + x] !== 0) return true;
+        }
+    }
+
+    return false;
+}
+
 module.exports = {
-    getWindowWidth,
-    getWindowHeight,
+    initializeWindow,
     initializeGameBoard,
     initializePieceCenter,
     canPieceMoveDown,
@@ -143,4 +166,5 @@ module.exports = {
     moveCellsDown,
     drawCenteredText,
     checkGameOver,
+    checkPieceOverlap
 };
