@@ -32,7 +32,7 @@ function setup() {
             score: 0,
             isGameOver: false,
             pieceIncrY: 0,
-            speed: 10,
+            speed: 5,
         },
     };
 
@@ -144,7 +144,8 @@ function draw(world) {
     drawGameBoard(gameBoard, config);
     drawNextPieceGrid(grid, config);
 
-    drawPieceOnBoard(config, gameBoard);
+    drawPieceOnBoard(config, gameBoard, config.pieceCenter);
+    drawPieceOnBoard(config, gameBoard, config.lastPieceCenter, true);
 
     displayScore(grid, config);
     displayGameOverScreen(screen, config);
@@ -155,8 +156,10 @@ function draw(world) {
 function updateGameBoard(gameBoard, config) {
     const rows = gameBoard.length;
     const cols = gameBoard[0].length;
+    const { pieceCenter } = config;
 
-    const canPieceMove = u.canPieceMoveDown(gameBoard, config);
+    const canPieceMove = u.canPieceMoveDown(gameBoard, config, pieceCenter);
+
     if (canPieceMove) {
         config.pieceCenter.y += Math.floor(config.pieceIncrY);
     } else {
@@ -188,16 +191,8 @@ function insertPieceOnBoard(gameBoard, config) {
     }
 }
 
-function drawPieceOnBoard(config, gameBoard) {
-    const {
-        padding,
-        gap,
-        palette,
-        pieceCenter,
-        currPiece,
-        cellSize,
-        isGameOver,
-    } = config;
+function drawPieceOnBoard(config, gameBoard, pieceCenter, isShadow = false) {
+    const { padding, gap, palette, currPiece, cellSize, isGameOver } = config;
 
     if (isGameOver) return;
 
@@ -216,7 +211,9 @@ function drawPieceOnBoard(config, gameBoard) {
             const currPieceColor = currPiece[y][x];
 
             const colorIdx = gameBoardColor ? gameBoardColor : currPieceColor;
-            const color = palette[colorIdx];
+            const color = isShadow
+                ? r.ColorAlpha(palette[colorIdx], 0.5)
+                : palette[colorIdx];
 
             r.DrawRectangle(posX, posY, cellSize, cellSize, color);
         }
@@ -271,20 +268,31 @@ function handleRowClearance(gameBoard) {
     }
 }
 
+function findLastPieceCenter(world) {
+    const { pieceCenter } = world.config;
+    const { gameBoard } = world;
+    const lastPieceCenter = { x: pieceCenter.x, y: pieceCenter.y };
+
+    while (u.canPieceMoveDown(gameBoard, world.config, lastPieceCenter)) {
+        lastPieceCenter.y++;
+    }
+
+    return lastPieceCenter;
+}
+
 function update(world) {
     const { gameBoard, config } = world;
-
     if (config.isGameOver) return;
-    if (config.pieceIncrY > 1) config.pieceIncrY = 0;
     if (u.checkGameOver(gameBoard)) {
         config.isGameOver = true;
     }
 
-    if (r.IsKeyDown(r.KEY_DOWN)) {
-        config.speed = 20;
-    } else {
-        config.speed = 10;
+    config.lastPieceCenter = findLastPieceCenter(world);
+    if (r.IsKeyPressed(r.KEY_DOWN)) {
+        config.pieceCenter = config.lastPieceCenter;
     }
+
+    if (config.pieceIncrY > 1) config.pieceIncrY = 0;
 
     config.pieceIncrY += config.speed * r.GetFrameTime();
 

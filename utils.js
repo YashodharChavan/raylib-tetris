@@ -54,8 +54,8 @@ function getLowestOccupiedCellRows(config) {
     return lowestCellRows;
 }
 
-function canPieceMoveDown(gameBoard, config) {
-    const { pieceCenter, currPiece } = config;
+function canPieceMoveDown(gameBoard, config, pieceCenter) {
+    const { currPiece } = config;
     const pieceRows = currPiece.length;
 
     if (pieceCenter.y + pieceRows > gameBoard.length) return false;
