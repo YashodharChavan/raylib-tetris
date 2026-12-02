@@ -23,17 +23,15 @@ const pieces = [
         [6, 6],
         [6, 6],
     ],
-    [   
-        [7, 7, 7, 7],
-    ],
-]
+    [[7, 7, 7, 7]],
+];
 
-function selectTetrisPiece() {
+const selectTetrisPiece = () => {
     const index = Math.floor(Math.random() * pieces.length);
 
-    return pieces[index]
-}
+    return pieces[index];
+};
 
 module.exports = {
-    selectTetrisPiece
-}
+    selectTetrisPiece,
+};

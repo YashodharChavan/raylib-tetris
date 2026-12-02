@@ -1,30 +1,30 @@
 const r = require("raylib");
 
-function getWindowWidth(config, grid) {
+const getWindowWidth = (config, grid) => {
     const { padding, gap, previewCellScale, cellSize } = config;
     const { cols } = grid;
 
     return (
         3 * padding + cols * (cellSize + gap) + previewCellScale * cellSize * 4
     );
-}
+};
 
-function getWindowHeight(config, grid) {
+const getWindowHeight = (config, grid) => {
     const { padding, gap, cellSize } = config;
     const { rows } = grid;
 
     return 2 * padding + rows * (cellSize + gap);
-}
+};
 
-function initializeWindow(config, grid, FPS) {
+const initializeWindow = (config, grid, FPS) => {
     return {
         width: getWindowWidth(config, grid),
         height: getWindowHeight(config, grid),
         FPS,
     };
-}
+};
 
-function initializeGameBoard(grid) {
+const initializeGameBoard = (grid) => {
     const gameBoard = [];
 
     for (let i = 0; i < grid.rows; i++) {
@@ -36,16 +36,16 @@ function initializeGameBoard(grid) {
     }
 
     return gameBoard;
-}
+};
 
-function initializePieceCenter(grid) {
+const initializePieceCenter = (grid) => {
     return {
         x: Math.floor(grid.cols / 2),
         y: 1,
     };
-}
+};
 
-function getLowestOccupiedCellRows(config) {
+const getLowestOccupiedCellRows = (config) => {
     const { currPiece } = config;
 
     const pieceRows = currPiece.length;
@@ -60,9 +60,9 @@ function getLowestOccupiedCellRows(config) {
     }
 
     return lowestCellRows;
-}
+};
 
-function canPieceMoveDown(gameBoard, config, pieceCenter) {
+const canPieceMoveDown = (gameBoard, config, pieceCenter) => {
     const { currPiece } = config;
     const pieceRows = currPiece.length;
 
@@ -82,9 +82,9 @@ function canPieceMoveDown(gameBoard, config, pieceCenter) {
     }
 
     return true;
-}
+};
 
-function rotateRight(bitmap) {
+const rotateRight = (bitmap) => {
     const rows = bitmap.length;
     const cols = bitmap[0].length;
 
@@ -101,9 +101,9 @@ function rotateRight(bitmap) {
     }
 
     return rotated;
-}
+};
 
-function shouldClearRow(gameBoard, row) {
+const shouldClearRow = (gameBoard, row) => {
     const cols = gameBoard[0].length;
 
     for (let i = 0; i < cols; i++) {
@@ -111,9 +111,9 @@ function shouldClearRow(gameBoard, row) {
     }
 
     return true;
-}
+};
 
-function moveCellsDown(gameBoard, row) {
+const moveCellsDown = (gameBoard, row) => {
     const cols = gameBoard[0].length;
 
     for (let y = row; y >= 1; y--) {
@@ -121,16 +121,16 @@ function moveCellsDown(gameBoard, row) {
             gameBoard[y][x] = gameBoard[y - 1][x];
         }
     }
-}
+};
 
-function drawCenteredText(text, screenWidth, y, fontSize, color) {
+const drawCenteredText = (text, screenWidth, y, fontSize, color) => {
     const textWidth = r.MeasureText(text, fontSize);
     const x = (screenWidth - textWidth) / 2;
 
     r.DrawText(text, x, y, fontSize, color);
-}
+};
 
-function checkGameOver(gameBoard) {
+const checkGameOver = (gameBoard) => {
     const cols = gameBoard[0].length;
 
     for (let i = 0; i < cols; i++) {
@@ -138,9 +138,9 @@ function checkGameOver(gameBoard) {
     }
 
     return false;
-}
+};
 
-function checkPieceOverlap(gameBoard, pieceCenter, currPiece) {
+const checkPieceOverlap = (gameBoard, pieceCenter, currPiece) => {
     const startRow = pieceCenter.y - 1;
     const startCol = pieceCenter.x - 1;
 
@@ -154,7 +154,7 @@ function checkPieceOverlap(gameBoard, pieceCenter, currPiece) {
     }
 
     return false;
-}
+};
 
 module.exports = {
     initializeWindow,
@@ -166,5 +166,5 @@ module.exports = {
     moveCellsDown,
     drawCenteredText,
     checkGameOver,
-    checkPieceOverlap
+    checkPieceOverlap,
 };

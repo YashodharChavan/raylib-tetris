@@ -3,7 +3,7 @@ const u = require("./utils");
 
 const { selectTetrisPiece } = require("./pieces");
 
-function setup() {
+const setup = () => {
     const world = {
         screen: {},
         grid: {
@@ -44,13 +44,13 @@ function setup() {
     r.SetTargetFPS(world.screen.FPS);
 
     return world;
-}
+};
 
-function isRunning() {
+const isRunning = () => {
     return !r.WindowShouldClose();
-}
+};
 
-function displayScore(grid, config) {
+const displayScore = (grid, config) => {
     const { cols } = grid;
     const { padding, cellSize, previewCellScale, score, gap } = config;
 
@@ -66,9 +66,9 @@ function displayScore(grid, config) {
     const posY = 2 * padding + 2 * scaledSize;
 
     r.DrawText(scoreText, posX, posY, fontSize, r.GREEN);
-}
+};
 
-function displayGameOverScreen(screen, config) {
+const displayGameOverScreen = (screen, config) => {
     if (!config.isGameOver) return;
 
     const { width, height } = screen;
@@ -80,9 +80,9 @@ function displayGameOverScreen(screen, config) {
     u.drawCenteredText("GAME", width, height / 2 - 100, fontSize, r.MAROON);
     u.drawCenteredText("OVER!!", width, height / 2 - 30, fontSize, r.MAROON);
     u.drawCenteredText("Score: " + score, width, height / 2 + 50, 40, r.WHITE);
-}
+};
 
-function drawGameBoardCell(gameBoard, config, x, y) {
+const drawGameBoardCell = (gameBoard, config, x, y) => {
     const { padding, cellSize, gap, palette } = config;
 
     const posX = padding + x * (cellSize + gap);
@@ -90,9 +90,9 @@ function drawGameBoardCell(gameBoard, config, x, y) {
     const color = palette[gameBoard[y][x]];
 
     r.DrawRectangle(posX, posY, cellSize, cellSize, color);
-}
+};
 
-function drawGameBoard(gameBoard, config) {
+const drawGameBoard = (gameBoard, config) => {
     const rows = gameBoard.length;
     const cols = gameBoard[0].length;
 
@@ -101,9 +101,9 @@ function drawGameBoard(gameBoard, config) {
             drawGameBoardCell(gameBoard, config, x, y);
         }
     }
-}
+};
 
-function drawNextPieceGrid(grid, config) {
+const drawNextPieceGrid = (grid, config) => {
     const { nextPiece, padding, palette, previewCellScale, gap, cellSize } =
         config;
     const { cols } = grid;
@@ -130,9 +130,9 @@ function drawNextPieceGrid(grid, config) {
             r.DrawRectangle(posX, posY, scaledSize, scaledSize, color);
         }
     }
-}
+};
 
-function draw(world) {
+const draw = (world) => {
     const { screen, gameBoard, grid, config } = world;
 
     r.BeginDrawing();
@@ -148,9 +148,9 @@ function draw(world) {
     displayGameOverScreen(screen, config);
 
     r.EndDrawing();
-}
+};
 
-function updateGameBoard(gameBoard, config) {
+const updateGameBoard = (gameBoard, config) => {
     const rows = gameBoard.length;
     const cols = gameBoard[0].length;
     const { pieceCenter } = config;
@@ -166,9 +166,9 @@ function updateGameBoard(gameBoard, config) {
         config.currPiece = config.nextPiece;
         config.nextPiece = selectTetrisPiece();
     }
-}
+};
 
-function insertPieceOnBoard(gameBoard, config) {
+const insertPieceOnBoard = (gameBoard, config) => {
     const selectedPiece = config.currPiece;
 
     const startCol = config.pieceCenter.x - 1;
@@ -186,9 +186,9 @@ function insertPieceOnBoard(gameBoard, config) {
                 gameBoard[targetRow][targetCol] = selectedPiece[y][x];
         }
     }
-}
+};
 
-function drawPieceOnBoard(config, gameBoard, pieceCenter, isShadow = false) {
+const drawPieceOnBoard = (config, gameBoard, pieceCenter, isShadow = false) => {
     const { padding, gap, palette, currPiece, cellSize, isGameOver } = config;
 
     if (isGameOver) return;
@@ -215,9 +215,9 @@ function drawPieceOnBoard(config, gameBoard, pieceCenter, isShadow = false) {
             r.DrawRectangle(posX, posY, cellSize, cellSize, color);
         }
     }
-}
+};
 
-function handlePieceTranslation(gameBoard, config) {
+const handlePieceTranslation = (gameBoard, config) => {
     const { pieceCenter, currPiece } = config;
     const isLeftKeyDown = r.IsKeyPressed(r.KEY_LEFT);
     const isRightKeyDown = r.IsKeyPressed(r.KEY_RIGHT);
@@ -243,9 +243,9 @@ function handlePieceTranslation(gameBoard, config) {
         !u.checkPieceOverlap(gameBoard, rightPieceCenter, currPiece)
     )
         pieceCenter.x++;
-}
+};
 
-function handlePieceRotation(gameBoard, config) {
+const handlePieceRotation = (gameBoard, config) => {
     if (!r.IsKeyPressed(r.KEY_UP)) return;
 
     const { currPiece, pieceCenter } = config;
@@ -261,9 +261,9 @@ function handlePieceRotation(gameBoard, config) {
     if (!isWithinRightBoundary) return;
 
     config.currPiece = rotatedPiece;
-}
+};
 
-function handleRowClearance(gameBoard) {
+const handleRowClearance = (gameBoard) => {
     const rows = gameBoard.length;
     const cols = gameBoard[0].length;
 
@@ -274,9 +274,9 @@ function handleRowClearance(gameBoard) {
             }
         }
     }
-}
+};
 
-function findLastPieceCenter(world) {
+const findLastPieceCenter = (world) => {
     const { pieceCenter } = world.config;
     const { gameBoard } = world;
     const lastPieceCenter = { x: pieceCenter.x, y: pieceCenter.y };
@@ -286,9 +286,9 @@ function findLastPieceCenter(world) {
     }
 
     return lastPieceCenter;
-}
+};
 
-function update(world) {
+const update = (world) => {
     const { gameBoard, config } = world;
     if (config.isGameOver) return;
     if (u.checkGameOver(gameBoard)) {
@@ -308,11 +308,11 @@ function update(world) {
     handlePieceTranslation(gameBoard, config);
     handlePieceRotation(gameBoard, config);
     handleRowClearance(gameBoard);
-}
+};
 
-function tearDown() {
+const tearDown = () => {
     r.CloseWindow();
-}
+};
 
 module.exports = {
     setup,
